@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Valentine 💖</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+body{
+background:linear-gradient(135deg,#ff9ad5,#c084fc,#ff6fb5);
+background-size:400% 400%;
+animation:bgMove 12s ease infinite;
+color:white;
+min-height:100vh;
+text-align:center;
+overflow-x:hidden;
+}
+
+@keyframes bgMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+.page{display:none;padding:30px}
+.active{display:block}
+
+/* subtle effects */
+.subtleHeart{
+position:fixed;font-size:14px;opacity:.12;
+animation:floatSubtle 10s linear infinite;
+pointer-events:none;
+}
+@keyframes floatSubtle{
+from{transform:translateY(100vh)}
+to{transform:translateY(-10vh)}
+}
+
+.sparkle{
+position:fixed;width:3px;height:3px;
+background:white;border-radius:50%;
+opacity:.25;animation:twinkle 3s infinite alternate;
+pointer-events:none;
+}
+@keyframes twinkle{
+from{opacity:.1}
+to{opacity:.6}
+}
+
+/* universal button */
+.btn{
+display:inline-block;
+margin-top:25px;
+padding:14px 28px;
+border:none;
+border-radius:35px;
+background:linear-gradient(45deg,#ff6fb5,#c084fc);
+color:white;
+font-size:16px;
+cursor:pointer;
+box-shadow:0 0 20px rgba(255,0,200,.5);
+transition:all .25s ease;
+position:relative;
+overflow:hidden;
+}
+.btn:hover{
+transform:translateY(-3px);
+box-shadow:0 0 30px rgba(255,0,200,.8);
+}
+.btn:active{
+transform:scale(.92);
+}
+.btn::after{
+content:"";
+position:absolute;
+width:0;height:0;
+border-radius:50%;
+background:rgba(255,255,255,.4);
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+transition:.4s;
+}
+.btn:active::after{
+width:200px;height:200px;opacity:0;
+}
+
+/* keypad */
+.keypad{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+max-width:320px;
+margin:20px auto;
+}
+.key{
+width:90px;height:90px;border-radius:50%;
+border:none;
+background:linear-gradient(145deg,#ff6fb5,#c084fc);
+color:white;font-size:24px;
+box-shadow:0 0 25px rgba(255,0,200,.6);
+cursor:pointer;
+transition:.2s;
+}
+.key:active{transform:scale(.85)}
+#display{font-size:30px;letter-spacing:10px;margin:20px}
+
+/* story */
+.story-container{
+display:flex;justify-content:center;
+align-items:center;gap:40px;
+flex-wrap:wrap;margin-top:40px;
+}
+.story-container img{
+width:330px;border-radius:25px;
+box-shadow:0 0 35px rgba(255,255,255,.5);
+transition:.6s ease;
+}
+.story-text{
+background:rgba(255,255,255,.15);
+padding:25px;border-radius:25px;
+backdrop-filter:blur(12px);
+max-width:420px;min-height:200px;
+text-align:left;font-size:18px;
+box-shadow:0 0 25px rgba(200,100,255,.4);
+}
+
+/* game */
+#gameArea{
+position:relative;height:300px;
+margin-top:20px;
+border:2px dashed white;
+border-radius:20px;
+}
+.fallingHeart{
+position:absolute;font-size:30px;
+cursor:pointer;
+animation:pulse 1.5s infinite;
+}
+@keyframes pulse{
+0%{transform:scale(1)}
+50%{transform:scale(1.2)}
+100%{transform:scale(1)}
+}
+
+/* quiz */
+.quiz-card{
+background:rgba(255,255,255,.15);
+padding:20px;border-radius:20px;
+margin-bottom:20px;
+backdrop-filter:blur(8px);
+box-shadow:0 0 20px rgba(200,100,255,.3);
+text-align:left;
+}
+
+/* final */
+#finalScene{position:relative}
+canvas{pointer-events:none}
+#finalMessage{
+font-size:30px;
+opacity:0;
+transition:opacity 2s ease;
+text-shadow:0 0 40px #ff2e8a;
+}
+.orbitHeart{
+position:absolute;font-size:22px;
+animation:orbit 6s linear infinite;
+}
+@keyframes orbit{
+from{transform:rotate(0deg) translateX(150px) rotate(0deg)}
+to{transform:rotate(360deg) translateX(150px) rotate(-360deg)}
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="music.mp3" loop></audio>
+<audio id="clickSound" src="click.mp3"></audio>
+<audio id="correctSound" src="correct.mp3"></audio>
+<audio id="wrongSound" src="wrong.mp3"></audio>
+<audio id="heartbeat" src="heartbeat.mp3" loop></audio>
+
+<!-- LOGIN -->
+<div id="login" class="page active">
+<h2>ใส่รหัสลับก่อนน้าเพื่อเปิดสิ่งที่พิเศษที่สุดสำหรับคนน่ารัก 💌</h2>
+<div id="display"></div>
+<div class="keypad">
+<button class="key" onclick="playClick();press('1')">1</button>
+<button class="key" onclick="playClick();press('2')">2</button>
+<button class="key" onclick="playClick();press('3')">3</button>
+<button class="key" onclick="playClick();press('4')">4</button>
+<button class="key" onclick="playClick();press('5')">5</button>
+<button class="key" onclick="playClick();press('6')">6</button>
+<button class="key" onclick="playClick();press('7')">7</button>
+<button class="key" onclick="playClick();press('8')">8</button>
+<button class="key" onclick="playClick();press('9')">9</button>
+<button class="key" onclick="playClick();clearPass()">💗</button>
+<button class="key" onclick="playClick();press('0')">0</button>
+<button class="key" onclick="playClick();checkPass()">✔</button>
+</div>
+<p id="error"></p>
+</div>
+
+<!-- STORY -->
+<div id="page1" class="page">
+<h1>Happy Valentine day น้องฟ้าใสสสส 💖💜</h1>
+<div class="story-container">
+<img id="storyImage" src="img1.jpg">
+<div id="storyTextBox" class="story-text"></div>
+</div>
+<button class="btn" onclick="playClick();nextPage()">ไปเล่นเกม 💕</button>
+</div>
+
+<!-- GAME -->
+<div id="page2" class="page">
+<h2>เก็บหัวใจให้ครบ 5 ดวง 💖</h2>
+<div id="gameArea"></div>
+<p id="scoreText">คะแนน: 0</p>
+</div>
+
+<!-- QUIZ -->
+<div id="page3" class="page">
+<h2>คำถามความรัก 💌</h2>
+<form id="quizForm">
+
+<div class="quiz-card">
+<p>1. วันที่ครบรอบคือ?</p>
+<label><input type="radio" name="q1" value="23"> วันที่ 23</label><br>
+<label><input type="radio" name="q1" value="14"> วันที่ 14</label>
+<label><input type="radio" name="q1" value="14"> วันที่ 8</label>
+</div>
+
+<div class="quiz-card">
+<p>2. สีที่พี่เบสชอบ?</p>
+<label><input type="radio" name="q2" value="purple"> สีฟ้า</label><br>
+<label><input type="radio" name="q2" value="blue"> สีม่วง</label>
+<label><input type="radio" name="q2" value="blue"> น้ำเงิน</label>
+</div>
+
+<div class="quiz-card">
+<p>3. เดือนที่รู้จักกัน?</p>
+<label><input type="radio" name="q3" value="jan"> มกราคม</label><br>
+<label><input type="radio" name="q3" value="feb"> มิถุนายน</label>
+<label><input type="radio" name="q3" value="feb"> เมษายน</label>
+</div>
+
+<div class="quiz-card">
+<p>4. รักมากแค่ไหน?</p>
+<label><input type="radio" name="q4" value="มาก"> มากมากกกก</label><br>
+<label><input type="radio" name="q4" value="น้อย"> น้อยมากกกก</label>
+</div>
+
+<div class="quiz-card">
+<p>5. อยู่ด้วยกันไปนานๆเลยไหมคะ?</p>
+<label><input type="radio" name="q5" value="นาน"> นานมากกกกกก</label><br>
+<label><input type="radio" name="q5" value="ไม่นาน"> ไม่นานหรอกก</label>
+</div>
+
+</form>
+<button class="btn" onclick="playClick();submitQuiz()">ส่งคำตอบ 💌</button>
+</div>
+
+<!-- FINAL -->
+<div id="finalScene" class="page">
+<h1 id="finalMessage">สุดท้ายแล้วพี่เบสขอให้หนูมีความสุขที่สุดของเดือนแห่งความรักนะคะ หนูจะมีพี่เบสอยู่ข้างๆเสมอไปและตลอดไปเลยนะ สิ่งที่ทำให้ พี่เบสทำมาจากความสามารถของตัวเองและตั้งใจทำให้ออกมาดีที่สุดเลยนะ อยากทำให้หนูมีความสุขนะคะ Happy Valentine นะคะคนสวย 💖🫶🏻
+</h1>
+<canvas id="heartCanvas"></canvas>
+</div>
+
+<script>
+function playClick(){
+document.getElementById("clickSound").play().catch(()=>{});
+}
+
+/* background effects */
+for(let i=0;i<25;i++){
+let h=document.createElement("div");
+h.className="subtleHeart";
+h.innerText="💖";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=(6+Math.random()*6)+"s";
+document.body.appendChild(h);
+}
+for(let i=0;i<40;i++){
+let s=document.createElement("div");
+s.className="sparkle";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh";
+document.body.appendChild(s);
+}
+
+let input="",correct="080650";
+
+function press(n){
+if(input.length<6){
+input+=n;
+document.getElementById("display").innerText="❤️".repeat(input.length);
+}}
+
+function clearPass(){input="";document.getElementById("display").innerText=""}
+
+function checkPass(){
+if(input===correct){
+document.getElementById("correctSound").play().catch(()=>{});
+document.getElementById("bgMusic").play().catch(()=>{});
+switchPage("login","page1");
+startStory();
+}else{
+document.getElementById("wrongSound").play().catch(()=>{});
+document.getElementById("error").innerText="ผิดนะคะลองดูใหม่อีกทีน้าาาา 💔";
+input="";document.getElementById("display").innerText="";
+}}
+
+function switchPage(a,b){
+document.getElementById(a).classList.remove("active");
+document.getElementById(b).classList.add("active");
+}
+
+/* STORY */
+let imgs=["img1.jpg","img2.jpg","img3.jpg","img4.jpg","img5.jpg","img6.jpg"];
+let texts=[
+"สุขสันต์วันแห่งความรักและรวมถึงวันครบรอบล่วงหน้าหน้า 2 ปี 8 เดือนนะคะไอเด็กอ้วงง 💖",
+"พี่เบสรักหนูที่สุดเลยนะคะไอดื้อออมีคนงอแงให้เปิดกล้องตอนทำอยูดั้วว 💜",
+"อยากทำให้รู้สึกพิเศษที่สุดเลยนะะข้อความตรงนี้อาจจะขึ้นไวเขียนได้ไม่เยอะแต่ทำสุดความสามารถเลยนะคะ 💖",
+"จะอยู่รักไอตัวเล็กของพี่แบบนี้ไปนานๆเลยยยยย จุ้บบบ",
+"ทั้งสวย ทั้งน่ารักในแบบของตัวเอง จำไว้เลยนะคะสำหรับพี่เบสไม่มีใครน่ารักมากกว่าหนูได้แน้ว 💜",
+"รักกกที่สุดเลยยคนสวยยย มันอาจจะดูธรรมดาแต่อยากเซอร์ไพรส์มากๆเลยนะะะ 💕"
+];
+let idx=0;
+
+function startStory(){
+showStory();
+setInterval(()=>{
+idx=(idx+1)%imgs.length;
+showStory();
+},4000);
+}
+
+function showStory(){
+document.getElementById("storyImage").src=imgs[idx];
+typeWriter(document.getElementById("storyTextBox"),texts[idx]);
+}
+
+function typeWriter(el,text){
+el.innerHTML="";
+let i=0;
+function typing(){
+if(i<text.length){
+el.innerHTML+=text.charAt(i);
+i++;
+setTimeout(typing,35);
+}}
+typing();
+}
+
+/* GAME */
+let score=0;
+function nextPage(){
+switchPage("page1","page2");
+spawnHeart();
+}
+function spawnHeart(){
+let heart=document.createElement("div");
+heart.className="fallingHeart";
+heart.innerText="💖";
+heart.style.left=Math.random()*90+"%";
+heart.style.top="0px";
+document.getElementById("gameArea").appendChild(heart);
+let fall=setInterval(()=>{
+heart.style.top=(heart.offsetTop+4)+"px";
+if(heart.offsetTop>260){heart.remove();clearInterval(fall);spawnHeart();}
+},30);
+heart.onclick=function(){
+clearInterval(fall);
+heart.remove();
+score++;
+document.getElementById("scoreText").innerText="คะแนน: "+score;
+if(score<5){spawnHeart();}
+else{switchPage("page2","page3");}
+};
+}
+
+/* QUIZ */
+function submitQuiz(){
+let form=document.getElementById("quizForm");
+for(let i=1;i<=5;i++){
+if(!form["q"+i].value){
+alert("ตอบให้ครบก่อนนะ 💕");
+return;
+}}
+document.getElementById("correctSound").play().catch(()=>{});
+goFinal();
+}
+
+/* FINAL */
+function goFinal(){
+switchPage("page3","finalScene");
+let msg=document.getElementById("finalMessage");
+setTimeout(()=>{msg.style.opacity=1;},1000);
+document.getElementById("heartbeat").play().catch(()=>{});
+setTimeout(()=>{drawHeart();},3000);
+}
+
+function drawHeart(){
+let canvas=document.getElementById("heartCanvas");
+let ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let start=null,duration=11000;
+let points=[];
+for(let i=0;i<Math.PI*2;i+=0.02){
+let x=16*Math.pow(Math.sin(i),3);
+let y=-(13*Math.cos(i)-5*Math.cos(2*i)-2*Math.cos(3*i)-Math.cos(4*i));
+points.push({x,y});
+}
+let scale=15,cx=canvas.width/2,cy=canvas.height/2;
+
+function animate(t){
+if(!start) start=t;
+let progress=t-start;
+let percent=Math.min(progress/duration,1);
+let count=Math.floor(points.length*percent);
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.shadowBlur=50*percent;
+ctx.shadowColor="#ff2e8a";
+ctx.strokeStyle="#ff6fb5";
+ctx.lineWidth=3;
+ctx.beginPath();
+for(let i=0;i<count;i++){
+let px=cx+points[i].x*scale;
+let py=cy+points[i].y*scale;
+if(i===0) ctx.moveTo(px,py);
+else ctx.lineTo(px,py);
+}
+ctx.stroke();
+
+if(percent<1){requestAnimationFrame(animate);}
+else{
+setTimeout(()=>{
+document.getElementById("heartbeat").pause();
+createOrbitHearts();
+},1000);
+}}
+requestAnimationFrame(animate);
+}
+
+function createOrbitHearts(){
+for(let i=0;i<6;i++){
+let h=document.createElement("div");
+h.className="orbitHeart";
+h.innerText="💖";
+h.style.left="50%";
+h.style.top="50%";
+document.body.appendChild(h);
+}
+}
+</script>
+</body>
+</html>
